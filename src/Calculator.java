@@ -46,7 +46,7 @@ public class Calculator extends JFrame {
     private UnitConverter converter = new UnitConverter();
 
     // GUI components
-    private JLabel expression = new JLabel(" ");
+    private JLabel preview = new JLabel(" ");
     private JTextField display = new JTextField("0");
     private JTextArea historyArea = new JTextArea();
     private ArrayList<JButton> allButtons = new ArrayList<>();
@@ -62,6 +62,9 @@ public class Calculator extends JFrame {
     private String operator = "";
     private boolean startNewNumber = true;
     private double lastAnswer = 0;
+    // The number being typed right now. The display shows the
+    // whole expression, so the current number is kept separately.
+    private String current = "0";
 
     public Calculator() {
         super("Smart Calculator System");
@@ -90,18 +93,20 @@ public class Calculator extends JFrame {
         panel.setBorder(new EmptyBorder(10, 10, 10, 10));
         allPanels.add(panel);
 
-        // Top part: small expression line (10 + 5 =) above the
-        // big display that shows the number and the result.
+        // Top part, like a smart calculator: the big display shows
+        // the whole expression being typed (20 + 30), and below it
+        // a faded preview shows the result (= 50) before = is pressed.
         JPanel topPanel = new JPanel(new BorderLayout());
         allPanels.add(topPanel);
-        expression.setHorizontalAlignment(SwingConstants.RIGHT);
-        expression.setFont(new Font("Arial", Font.BOLD, 20));
-        topPanel.add(expression, BorderLayout.NORTH);
         display.setEditable(false);
         display.setHorizontalAlignment(SwingConstants.RIGHT);
         display.setFont(new Font("Arial", Font.BOLD, 36));
         display.setPreferredSize(new Dimension(0, 65));
         topPanel.add(display, BorderLayout.CENTER);
+        preview.setHorizontalAlignment(SwingConstants.RIGHT);
+        preview.setFont(new Font("Arial", Font.PLAIN, 20));
+        preview.setForeground(Color.GRAY);
+        topPanel.add(preview, BorderLayout.SOUTH);
         panel.add(topPanel, BorderLayout.NORTH);
 
         // Buttons below the display, 7 rows and 5 columns.
@@ -308,6 +313,7 @@ public class Calculator extends JFrame {
         }
         display.setBackground(digitColor);
         display.setForeground(textColor);
+        preview.setForeground(Color.GRAY);
         for (JTextField field : allFields) {
             field.setBackground(digitColor);
             field.setForeground(textColor);
@@ -343,27 +349,27 @@ public class Calculator extends JFrame {
             if (label.matches("[0-9.]|00")) {
                 inputDigit(label);
             } else if (label.equals("C")) {
-                display.setText("0");
-                expression.setText(" ");
+                current = "0";
                 firstNumber = 0;
                 operator = "";
                 startNewNumber = true;
+                refreshDisplay();
             } else if (label.equals("⌫")) {
                 backspace();
             } else if (label.equals("±")) {
                 negate();
             } else if (label.equals("π")) {
-                display.setText(format(Math.PI));
-                startNewNumber = true;
-                updateExpression();
+                current = format(Math.PI);
+                startNewNumber = false;
+                refreshDisplay();
             } else if (label.equals("e")) {
-                display.setText(format(Math.E));
-                startNewNumber = true;
-                updateExpression();
+                current = format(Math.E);
+                startNewNumber = false;
+                refreshDisplay();
             } else if (label.equals("Ans")) {
-                display.setText(format(lastAnswer));
-                startNewNumber = true;
-                updateExpression();
+                current = format(lastAnswer);
+                startNewNumber = false;
+                refreshDisplay();
             } else if (label.equals("Dark")) {
                 darkMode = !darkMode;
                 applyTheme();
@@ -380,95 +386,110 @@ public class Calculator extends JFrame {
             }
         } catch (IllegalArgumentException e) {
             // Example: division by zero, square root of a negative number.
-            display.setText("Error");
+            current = "0";
             operator = "";
             startNewNumber = true;
+            display.setText("Error");
+            preview.setText(" ");
         }
     }
 
-    // Shows the full calculation in the expression line while
-    // typing, so 2 + 2 is visible before pressing =.
-    private void updateExpression() {
-        if (!operator.isEmpty()) {
-            expression.setText(format(firstNumber) + " " + operator
-                    + " " + display.getText());
-        }
-    }
-
-    // Adds a digit (or the decimal point) to the display
-    private void inputDigit(String digit) {
-        String text = display.getText();
-        if (startNewNumber || text.equals("0") || text.equals("Error")) {
-            if (operator.isEmpty()) {
-                expression.setText(" ");
-            }
-            display.setText(digit.equals(".") ? "0." : digit);
-            startNewNumber = false;
-        } else if (!(digit.equals(".") && text.contains("."))) {
-            display.setText(text + digit);
-        }
-        updateExpression();
-    }
-
-    // Removes the last digit from the display
-    private void backspace() {
-        String text = display.getText();
-        if (!startNewNumber && text.length() > 1) {
-            display.setText(text.substring(0, text.length() - 1));
+    // Draws the display like a smart calculator. The big line
+    // shows the expression being typed (20, then 20 +, then
+    // 20 + 30) and the faded line below previews the result
+    // (= 50) before the = button is pressed.
+    private void refreshDisplay() {
+        if (operator.isEmpty()) {
+            display.setText(current);
+            preview.setText(" ");
+        } else if (startNewNumber) {
+            display.setText(format(firstNumber) + " " + operator);
+            preview.setText(" ");
         } else {
-            display.setText("0");
+            display.setText(format(firstNumber) + " " + operator
+                    + " " + current);
+            try {
+                double result = compute(firstNumber,
+                        Double.parseDouble(current), operator);
+                preview.setText("= " + format(result));
+            } catch (IllegalArgumentException e) {
+                preview.setText(" ");
+            }
+        }
+    }
+
+    // Adds a digit (or the decimal point) to the current number
+    private void inputDigit(String digit) {
+        if (startNewNumber || current.equals("0")) {
+            current = digit.equals(".") ? "0." : digit;
+            startNewNumber = false;
+        } else if (!(digit.equals(".") && current.contains("."))) {
+            current = current + digit;
+        }
+        refreshDisplay();
+    }
+
+    // Removes the last digit. If an operator was just pressed,
+    // backspace removes the operator instead, like a smart calculator.
+    private void backspace() {
+        if (startNewNumber && !operator.isEmpty()) {
+            operator = "";
+            current = format(firstNumber);
+            startNewNumber = false;
+        } else if (!startNewNumber && current.length() > 1) {
+            current = current.substring(0, current.length() - 1);
+        } else {
+            current = "0";
             startNewNumber = true;
         }
-        updateExpression();
+        refreshDisplay();
     }
 
-    // Changes the sign of the number in the display (5 becomes -5)
+    // Changes the sign of the current number (5 becomes -5)
     private void negate() {
-        String text = display.getText();
-        if (text.startsWith("-")) {
-            display.setText(text.substring(1));
-        } else if (!text.equals("0") && !text.equals("Error")) {
-            display.setText("-" + text);
+        if (current.startsWith("-")) {
+            current = current.substring(1);
+        } else if (!current.equals("0")) {
+            current = "-" + current;
         }
-        updateExpression();
+        refreshDisplay();
     }
 
-    // Remembers the first number and the operator, and shows them
-    // in the expression line. If an operator was already chosen,
-    // the pending calculation is finished first, so chains
-    // like 2 + 3 + 4 work.
+    // Remembers the first number and the operator. The display
+    // keeps showing them (20 +) while the second number is typed.
+    // If an operator was already chosen, the pending calculation
+    // is finished first, so chains like 2 + 3 + 4 work.
     private void chooseOperator(String newOperator) {
-        double current = Double.parseDouble(display.getText());
+        double value = Double.parseDouble(current);
         if (!operator.isEmpty() && !startNewNumber) {
-            double result = compute(firstNumber, current, operator);
+            double result = compute(firstNumber, value, operator);
             addHistory(format(firstNumber) + " " + operator + " "
-                    + format(current) + " = " + format(result));
+                    + format(value) + " = " + format(result));
             firstNumber = result;
             lastAnswer = result;
-            display.setText(format(result));
-        } else {
-            firstNumber = current;
+        } else if (operator.isEmpty()) {
+            firstNumber = value;
         }
         operator = newOperator;
         startNewNumber = true;
-        expression.setText(format(firstNumber) + " " + operator);
+        refreshDisplay();
     }
 
-    // The = button: finishes the pending calculation
+    // The = button: the expression disappears and the result
+    // moves up to the big display, like a smart calculator.
     private void calculate() {
-        if (operator.isEmpty()) {
+        if (operator.isEmpty() || startNewNumber) {
             return;
         }
-        double secondNumber = Double.parseDouble(display.getText());
+        double secondNumber = Double.parseDouble(current);
         double result = compute(firstNumber, secondNumber, operator);
-        expression.setText(format(firstNumber) + " " + operator + " "
-                + format(secondNumber) + " =");
         addHistory(format(firstNumber) + " " + operator + " "
                 + format(secondNumber) + " = " + format(result));
-        display.setText(format(result));
+        current = format(result);
         lastAnswer = result;
         operator = "";
         startNewNumber = true;
+        refreshDisplay();
     }
 
     // Calls the correct operation class for a two-number calculation
@@ -493,7 +514,7 @@ public class Calculator extends JFrame {
     // percent, factorial, reciprocal, square, square root,
     // log, ln, sin, cos and tan.
     private void applyUnary(String label) {
-        double value = Double.parseDouble(display.getText());
+        double value = Double.parseDouble(current);
         double result;
         String record;
         switch (label) {
@@ -540,11 +561,14 @@ public class Calculator extends JFrame {
             default:
                 return;
         }
-        expression.setText(record.substring(0, record.indexOf("=") + 1));
-        display.setText(format(result));
+        current = format(result);
         lastAnswer = result;
-        startNewNumber = true;
+        startNewNumber = false;
         addHistory(record);
+        refreshDisplay();
+        if (operator.isEmpty()) {
+            preview.setText(record);
+        }
     }
 
     // Saves one calculation in the history and refreshes the box

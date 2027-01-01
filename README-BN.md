@@ -19,9 +19,10 @@ VS Code-এ `Main.java` খুলে Run চাপলেই window খুলব�
 
 ## Window-তে কী কী আছে
 
-- **Calculator tab:** উপরে expression line, হিসাব লেখার সময়ই পুরোটা
-  দেখা যায় (2 চেপে + চাপলে 2 +, আবার 2 চাপলে 2 + 2, = চাপলে 2 + 2 =),
-  তার নিচে বড় display। বাটন: সংখ্যা 0–9, 00, দশমিক, +, −, *, /, =,
+- **Calculator tab:** স্মার্ট calculator-এর মতো display। বড় লাইনে
+  পুরো হিসাবটা লেখা হয় (20, তারপর 20 +, তারপর 20 + 30), নিচে
+  হালকা রঙে ফলাফলের preview দেখায় (= 50)। = চাপলে হিসাবটা মুছে
+  গিয়ে ফলাফলটাই বড় লাইনে উঠে আসে (50)। বাটন: সংখ্যা 0–9, 00, দশমিক, +, −, *, /, =,
   C, ⌫, ±, π, e, Ans (শেষ ফলাফল ফিরিয়ে আনে), Dark (dark mode)
 - **Scientific বাটন:** %, x! (factorial), 1/x, x², √, x^y, log, ln,
   sin, cos, tan
@@ -105,8 +106,10 @@ Java-র `Math` class ব্যবহার করে। কোণ degree-তে
   GridLayout বাটনগুলোকে সারি-কলামে সাজায়।
 - **JTabbedPane কী?** উপরে tab বসায়; Calculator, Converter, History
   tab-এ ক্লিক করলে সেই tab-এর panel দেখায়।
-- **Expression line কী?** display-র উপরে ছোট লেখা, কোন হিসাবটা
-  করা হচ্ছে সেটা দেখায়, যেমন 10 + 5 =
+- **Display কীভাবে কাজ করে?** বড় লাইনে পুরো expression লেখা হয়
+  (20 + 30), নিচে হালকা preview-তে ফলাফল (= 50)। = চাপলে
+  expression মুছে ফলাফল বড় লাইনে ওঠে। refreshDisplay() method
+  প্রতিবার display আবার আঁকে।
 - **Ans বাটন কী করে?** শেষ হিসাবের ফলাফল মনে রেখে ফিরিয়ে আনে।
 - **Dark mode কীভাবে হয়?** applyTheme() সব component-এর background
   আর লেখার রং বদলে দেয়।
