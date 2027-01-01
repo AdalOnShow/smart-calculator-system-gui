@@ -51,6 +51,8 @@ public class Calculator extends JFrame {
     private JTextArea historyArea = new JTextArea();
     private ArrayList<JButton> allButtons = new ArrayList<>();
     private ArrayList<JPanel> allPanels = new ArrayList<>();
+    private ArrayList<JTextField> allFields = new ArrayList<>();
+    private ArrayList<JLabel> resultLabels = new ArrayList<>();
     private boolean darkMode = false;
 
     // Calculator state: the first number and the chosen operator,
@@ -77,6 +79,7 @@ public class Calculator extends JFrame {
         tabs.addTab("Converter", buildConverterPanel());
         tabs.addTab("History", buildHistoryPanel());
         add(tabs);
+        applyTheme();
 
         setupKeyboard();
     }
@@ -92,8 +95,7 @@ public class Calculator extends JFrame {
         JPanel topPanel = new JPanel(new BorderLayout());
         allPanels.add(topPanel);
         expression.setHorizontalAlignment(SwingConstants.RIGHT);
-        expression.setFont(new Font("Arial", Font.PLAIN, 16));
-        expression.setForeground(Color.GRAY);
+        expression.setFont(new Font("Arial", Font.BOLD, 20));
         topPanel.add(expression, BorderLayout.NORTH);
         display.setEditable(false);
         display.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -132,27 +134,40 @@ public class Calculator extends JFrame {
     }
 
     // Builds the Converter tab: unit conversion on top,
-    // number system conversion below it.
+    // number system conversion below it. It uses the same style
+    // as the main calculator page: same background, big clear
+    // input boxes, orange Convert buttons and result boxes.
     private JPanel buildConverterPanel() {
-        JPanel panel = new JPanel(new GridLayout(8, 1, 8, 8));
-        panel.setBorder(new EmptyBorder(15, 15, 15, 15));
+        JPanel panel = new JPanel(new GridLayout(2, 1, 10, 10));
+        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
         allPanels.add(panel);
 
-        // Unit conversion: value, choice, button, result
+        // ---- Unit conversion section ----
+        JPanel unitPanel = new JPanel(new GridLayout(5, 1, 8, 8));
+        allPanels.add(unitPanel);
         JLabel unitTitle = new JLabel("Unit Converter");
-        unitTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        panel.add(unitTitle);
+        unitTitle.setFont(new Font("Arial", Font.BOLD, 20));
+        unitPanel.add(unitTitle);
         JTextField unitInput = new JTextField();
-        unitInput.setFont(new Font("Arial", Font.PLAIN, 16));
-        panel.add(unitInput);
+        unitInput.setFont(new Font("Arial", Font.BOLD, 20));
+        unitInput.setHorizontalAlignment(SwingConstants.RIGHT);
+        allFields.add(unitInput);
+        unitPanel.add(unitInput);
         String[] unitChoices = {
             "Celsius to Fahrenheit", "Meter to Kilometer", "KG to Gram"
         };
         JComboBox<String> unitCombo = new JComboBox<>(unitChoices);
-        panel.add(unitCombo);
+        unitCombo.setFont(new Font("Arial", Font.PLAIN, 16));
+        unitPanel.add(unitCombo);
         JLabel unitResult = new JLabel("Result: ");
-        unitResult.setFont(new Font("Arial", Font.BOLD, 16));
+        unitResult.setFont(new Font("Arial", Font.BOLD, 18));
+        unitResult.setOpaque(true);
+        unitResult.setBorder(new EmptyBorder(8, 10, 8, 10));
+        resultLabels.add(unitResult);
         JButton unitButton = new JButton("Convert");
+        unitButton.setFont(new Font("Arial", Font.BOLD, 17));
+        unitButton.setFocusPainted(false);
+        allButtons.add(unitButton);
         unitButton.addActionListener(e -> {
             try {
                 double value = Double.parseDouble(unitInput.getText());
@@ -174,35 +189,54 @@ public class Calculator extends JFrame {
                 unitResult.setText("Result: enter a number first");
             }
         });
-        panel.add(unitButton);
-        panel.add(unitResult);
+        unitPanel.add(unitButton);
+        unitPanel.add(unitResult);
+        panel.add(unitPanel);
 
-        // Number system conversion: decimal to binary, octal, hexadecimal.
-        // Java's Integer class has ready methods for this.
+        // ---- Number system section ----
+        // Decimal to binary, octal and hexadecimal. Java's
+        // Integer class has ready methods for this.
+        JPanel numberPanel = new JPanel(new GridLayout(5, 1, 8, 8));
+        allPanels.add(numberPanel);
         JLabel numberTitle = new JLabel("Number System (from Decimal)");
-        numberTitle.setFont(new Font("Arial", Font.BOLD, 18));
-        panel.add(numberTitle);
+        numberTitle.setFont(new Font("Arial", Font.BOLD, 20));
+        numberPanel.add(numberTitle);
         JTextField numberInput = new JTextField();
-        numberInput.setFont(new Font("Arial", Font.PLAIN, 16));
-        panel.add(numberInput);
-        JLabel numberResult = new JLabel("Binary:   Octal:   Hexadecimal: ");
-        numberResult.setFont(new Font("Arial", Font.BOLD, 15));
+        numberInput.setFont(new Font("Arial", Font.BOLD, 20));
+        numberInput.setHorizontalAlignment(SwingConstants.RIGHT);
+        allFields.add(numberInput);
+        numberPanel.add(numberInput);
+        JLabel numberHint = new JLabel("Enter a whole decimal number, "
+                + "for example 10");
+        numberHint.setFont(new Font("Arial", Font.PLAIN, 14));
+        numberPanel.add(numberHint);
+        JLabel numberResult = new JLabel("<html>Binary: <br>Octal: "
+                + "<br>Hexadecimal: </html>");
+        numberResult.setFont(new Font("Arial", Font.BOLD, 16));
+        numberResult.setOpaque(true);
+        numberResult.setBorder(new EmptyBorder(8, 10, 8, 10));
+        resultLabels.add(numberResult);
         JButton numberButton = new JButton("Convert");
+        numberButton.setFont(new Font("Arial", Font.BOLD, 17));
+        numberButton.setFocusPainted(false);
+        allButtons.add(numberButton);
         numberButton.addActionListener(e -> {
             try {
                 int value = Integer.parseInt(numberInput.getText().trim());
                 String binary = Integer.toBinaryString(value);
                 String octal = Integer.toOctalString(value);
                 String hex = Integer.toHexString(value).toUpperCase();
-                numberResult.setText("Binary: " + binary
-                        + "   Octal: " + octal + "   Hexadecimal: " + hex);
+                numberResult.setText("<html>Binary: " + binary
+                        + "<br>Octal: " + octal
+                        + "<br>Hexadecimal: " + hex + "</html>");
                 addHistory(value + " in binary = " + binary);
             } catch (NumberFormatException ex) {
                 numberResult.setText("Enter a whole decimal number first");
             }
         });
-        panel.add(numberButton);
-        panel.add(numberResult);
+        numberPanel.add(numberButton);
+        numberPanel.add(numberResult);
+        panel.add(numberPanel);
         return panel;
     }
 
@@ -274,12 +308,22 @@ public class Calculator extends JFrame {
         }
         display.setBackground(digitColor);
         display.setForeground(textColor);
+        for (JTextField field : allFields) {
+            field.setBackground(digitColor);
+            field.setForeground(textColor);
+            field.setCaretColor(textColor);
+        }
+        for (JLabel label : resultLabels) {
+            label.setBackground(digitColor);
+            label.setForeground(textColor);
+        }
         historyArea.setBackground(digitColor);
         historyArea.setForeground(textColor);
         for (JButton button : allButtons) {
             String label = button.getText();
             if (label.equals("=") || label.equals("+") || label.equals("-")
-                    || label.equals("*") || label.equals("/")) {
+                    || label.equals("*") || label.equals("/")
+                    || label.equals("Convert")) {
                 button.setBackground(new Color(255, 149, 0));
                 button.setForeground(Color.WHITE);
             } else if (label.matches("[0-9.]|00")) {
@@ -311,12 +355,15 @@ public class Calculator extends JFrame {
             } else if (label.equals("π")) {
                 display.setText(format(Math.PI));
                 startNewNumber = true;
+                updateExpression();
             } else if (label.equals("e")) {
                 display.setText(format(Math.E));
                 startNewNumber = true;
+                updateExpression();
             } else if (label.equals("Ans")) {
                 display.setText(format(lastAnswer));
                 startNewNumber = true;
+                updateExpression();
             } else if (label.equals("Dark")) {
                 darkMode = !darkMode;
                 applyTheme();
@@ -339,6 +386,15 @@ public class Calculator extends JFrame {
         }
     }
 
+    // Shows the full calculation in the expression line while
+    // typing, so 2 + 2 is visible before pressing =.
+    private void updateExpression() {
+        if (!operator.isEmpty()) {
+            expression.setText(format(firstNumber) + " " + operator
+                    + " " + display.getText());
+        }
+    }
+
     // Adds a digit (or the decimal point) to the display
     private void inputDigit(String digit) {
         String text = display.getText();
@@ -351,6 +407,7 @@ public class Calculator extends JFrame {
         } else if (!(digit.equals(".") && text.contains("."))) {
             display.setText(text + digit);
         }
+        updateExpression();
     }
 
     // Removes the last digit from the display
@@ -362,6 +419,7 @@ public class Calculator extends JFrame {
             display.setText("0");
             startNewNumber = true;
         }
+        updateExpression();
     }
 
     // Changes the sign of the number in the display (5 becomes -5)
@@ -372,6 +430,7 @@ public class Calculator extends JFrame {
         } else if (!text.equals("0") && !text.equals("Error")) {
             display.setText("-" + text);
         }
+        updateExpression();
     }
 
     // Remembers the first number and the operator, and shows them

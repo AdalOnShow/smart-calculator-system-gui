@@ -19,15 +19,17 @@ VS Code-এ `Main.java` খুলে Run চাপলেই window খুলব�
 
 ## Window-তে কী কী আছে
 
-- **Calculator tab:** উপরে ছোট expression line (যেমন 10 + 5 =),
+- **Calculator tab:** উপরে expression line, হিসাব লেখার সময়ই পুরোটা
+  দেখা যায় (2 চেপে + চাপলে 2 +, আবার 2 চাপলে 2 + 2, = চাপলে 2 + 2 =),
   তার নিচে বড় display। বাটন: সংখ্যা 0–9, 00, দশমিক, +, −, *, /, =,
   C, ⌫, ±, π, e, Ans (শেষ ফলাফল ফিরিয়ে আনে), Dark (dark mode)
 - **Scientific বাটন:** %, x! (factorial), 1/x, x², √, x^y, log, ln,
   sin, cos, tan
-- **Converter tab:** উপরে unit converter (dropdown থেকে Celsius to
-  Fahrenheit, Meter to Kilometer, KG to Gram বাছাই করে Convert),
-  নিচে number system converter (decimal সংখ্যা দিলে binary, octal,
-  hexadecimal দেখায়)
+- **Converter tab:** main page-এর মতোই সাজানো। উপরে unit converter
+  (dropdown থেকে Celsius to Fahrenheit, Meter to Kilometer, KG to
+  Gram বাছাই করে কমলা Convert বাটন), নিচে number system converter
+  (decimal সংখ্যা দিলে binary, octal, hexadecimal আলাদা লাইনে দেখায়)।
+  Dark mode চালু করলে এই page-ও dark হয়
 - **History tab:** প্রতিটা হিসাব নম্বরসহ জমা হয়, নিচে Clear History
 - **Keyboard support:** কিবোর্ডের সংখ্যা, +, −, *, /, Enter (=),
   Esc (C), Backspace দিয়েও calculator চলে
