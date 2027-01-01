@@ -33,8 +33,9 @@ VS Code-এ `Main.java` খুলে Run চাপলেই window খুলব�
 - **Converter tab:** ভেতরে দুইটা sub-tab। Unit Converter sub-tab-এ
   dropdown থেকে Celsius to Fahrenheit, Meter to Kilometer, KG to
   Gram বাছাই করে কমলা Convert বাটন। Number System sub-tab-এ
-  decimal সংখ্যা দিলে binary, octal, hexadecimal আলাদা লাইনে
-  দেখায়। পরে আরো converter এখানে sub-tab হিসেবে যোগ করা যাবে।
+  dropdown দিয়ে input-এর ধরন বাছাই করা যায় (Decimal, Binary,
+  Octal, Hexadecimal), আর result-এ চারটা system-এই সংখ্যাটা
+  আলাদা লাইনে দেখায়। পরে আরো converter এখানে sub-tab হিসেবে যোগ করা যাবে।
   Dark mode চালু করলে এই page-গুলোও dark হয়
 - **History tab:** প্রতিটা হিসাব নম্বরসহ বড় লেখায় জমা হয়
   (বাটনের মতোই Arial bold font), নিচে Clear History
@@ -122,8 +123,10 @@ Java-র `Math` class ব্যবহার করে। কোণ degree-তে
 - **Ans বাটন কী করে?** শেষ হিসাবের ফলাফল মনে রেখে ফিরিয়ে আনে।
 - **Dark mode কীভাবে হয়?** applyTheme() সব component-এর background
   আর লেখার রং বদলে দেয়।
-- **Binary conversion কীভাবে হয়?** Integer.toBinaryString() decimal
-  সংখ্যাকে binary লেখায় বদলে দেয়।
+- **Number conversion কীভাবে হয়?** Integer.parseInt(text, base)
+  যেকোনো base-এর (2, 8, 10, 16) লেখা পড়ে decimal মান বের করে,
+  তারপর toBinaryString(), toOctalString(), toHexString() দিয়ে
+  বাকি system-গুলোতে লেখা হয়।
 - **ActionListener কী?** বাটনে click হলে কোন কোড চলবে সেটা বলে দেয়।
   এখানে প্রতিটা বাটন নিজের নামসহ handleButton() call করে।
 - **বাটন array আর loop দিয়ে কেন?** ৩০টা বাটনের জন্য একই কোড ৩০ বার

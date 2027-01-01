@@ -215,10 +215,14 @@ public class Calculator extends JFrame {
         return panel;
     }
 
-    // Builds the Number System sub-tab: decimal to binary, octal and
-    // hexadecimal. Java's Integer class has ready methods for this.
+    // Builds the Number System sub-tab. The user controls what
+    // kind of number the input is (decimal, binary, octal or
+    // hexadecimal) with a dropdown, and the result shows the
+    // number in all four systems. Java's Integer class has ready
+    // methods: parseInt(text, base) reads a number in any base,
+    // and toBinaryString/toOctalString/toHexString write it back.
     private JPanel buildNumberPanel() {
-        JPanel panel = new JPanel(new GridLayout(6, 1, 12, 12));
+        JPanel panel = new JPanel(new GridLayout(7, 1, 12, 12));
         panel.setBorder(new EmptyBorder(24, 16, 16, 16));
         allPanels.add(panel);
 
@@ -230,12 +234,22 @@ public class Calculator extends JFrame {
         input.setHorizontalAlignment(SwingConstants.RIGHT);
         allFields.add(input);
         panel.add(input);
-        JLabel hint = new JLabel("Enter a whole decimal number, "
-                + "for example 10");
+        // Dropdown to control the input type. The bases are
+        // decimal 10, binary 2, octal 8, hexadecimal 16.
+        String[] inputTypes = {
+            "Input: Decimal", "Input: Binary",
+            "Input: Octal", "Input: Hexadecimal"
+        };
+        int[] bases = {10, 2, 8, 16};
+        JComboBox<String> combo = new JComboBox<>(inputTypes);
+        combo.setFont(new Font("Arial", Font.BOLD, 17));
+        panel.add(combo);
+        JLabel hint = new JLabel("Choose the input type, then write "
+                + "the number");
         hint.setFont(new Font("Arial", Font.PLAIN, 16));
         panel.add(hint);
-        JLabel result = new JLabel("<html>Binary: <br>Octal: "
-                + "<br>Hexadecimal: </html>");
+        JLabel result = new JLabel("<html>Decimal: <br>Binary: "
+                + "<br>Octal: <br>Hexadecimal: </html>");
         result.setFont(new Font("Arial", Font.BOLD, 20));
         result.setOpaque(true);
         result.setBorder(new EmptyBorder(10, 12, 10, 12));
@@ -246,16 +260,20 @@ public class Calculator extends JFrame {
         allButtons.add(button);
         button.addActionListener(e -> {
             try {
-                int value = Integer.parseInt(input.getText().trim());
+                int base = bases[combo.getSelectedIndex()];
+                int value = Integer.parseInt(input.getText().trim(), base);
                 String binary = Integer.toBinaryString(value);
                 String octal = Integer.toOctalString(value);
                 String hex = Integer.toHexString(value).toUpperCase();
-                result.setText("<html>Binary: " + binary
+                result.setText("<html>Decimal: " + value
+                        + "<br>Binary: " + binary
                         + "<br>Octal: " + octal
                         + "<br>Hexadecimal: " + hex + "</html>");
-                addHistory(value + " in binary = " + binary);
+                addHistory(input.getText().trim() + " (base " + base
+                        + ") = " + value + " in decimal");
             } catch (NumberFormatException ex) {
-                result.setText("Enter a whole decimal number first");
+                result.setText("That is not a valid number "
+                        + "for the chosen input type");
             }
         });
         panel.add(button);
