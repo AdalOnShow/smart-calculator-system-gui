@@ -83,7 +83,8 @@ public class Calculator extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(new Font("Arial", Font.BOLD, 15));
         tabs.addTab("Calculator", buildCalculatorPanel());
-        tabs.addTab("Converter", buildConverterPanel());
+        tabs.addTab("Unit", buildUnitPanel());
+        tabs.addTab("Number", buildNumberPanel());
         tabs.addTab("History", buildHistoryPanel());
         add(tabs);
         applyTheme();
@@ -93,8 +94,8 @@ public class Calculator extends JFrame {
 
     // Builds the Calculator tab: expression line, display, buttons
     private JPanel buildCalculatorPanel() {
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        panel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        JPanel panel = new JPanel(new BorderLayout(8, 16));
+        panel.setBorder(new EmptyBorder(20, 12, 12, 12));
         allPanels.add(panel);
 
         // Top part, like a smart calculator: the big display shows
@@ -142,123 +143,125 @@ public class Calculator extends JFrame {
         return panel;
     }
 
-    // Builds the Converter tab: unit conversion on top,
-    // number system conversion below it. It uses the same style
-    // as the main calculator page: same background, big clear
-    // input boxes, orange Convert buttons and result boxes.
-    private JPanel buildConverterPanel() {
-        JPanel panel = new JPanel(new GridLayout(2, 1, 10, 10));
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
+    // Builds the Unit Converter tab, in the same style as the
+    // main calculator page: big input box, orange Convert button
+    // and a clear result box.
+    private JPanel buildUnitPanel() {
+        JPanel panel = new JPanel(new GridLayout(6, 1, 12, 12));
+        panel.setBorder(new EmptyBorder(24, 16, 16, 16));
         allPanels.add(panel);
 
-        // ---- Unit conversion section ----
-        JPanel unitPanel = new JPanel(new GridLayout(5, 1, 8, 8));
-        allPanels.add(unitPanel);
-        JLabel unitTitle = new JLabel("Unit Converter");
-        unitTitle.setFont(new Font("Arial", Font.BOLD, 20));
-        unitPanel.add(unitTitle);
-        JTextField unitInput = new JTextField();
-        unitInput.setFont(new Font("Arial", Font.BOLD, 20));
-        unitInput.setHorizontalAlignment(SwingConstants.RIGHT);
-        allFields.add(unitInput);
-        unitPanel.add(unitInput);
-        String[] unitChoices = {
+        JLabel title = new JLabel("Unit Converter");
+        title.setFont(new Font("Arial", Font.BOLD, 24));
+        panel.add(title);
+        JTextField input = new JTextField();
+        input.setFont(new Font("Arial", Font.BOLD, 24));
+        input.setHorizontalAlignment(SwingConstants.RIGHT);
+        allFields.add(input);
+        panel.add(input);
+        String[] choices = {
             "Celsius to Fahrenheit", "Meter to Kilometer", "KG to Gram"
         };
-        JComboBox<String> unitCombo = new JComboBox<>(unitChoices);
-        unitCombo.setFont(new Font("Arial", Font.PLAIN, 16));
-        unitPanel.add(unitCombo);
-        JLabel unitResult = new JLabel("Result: ");
-        unitResult.setFont(new Font("Arial", Font.BOLD, 18));
-        unitResult.setOpaque(true);
-        unitResult.setBorder(new EmptyBorder(8, 10, 8, 10));
-        resultLabels.add(unitResult);
-        JButton unitButton = new JButton("Convert");
-        unitButton.setFont(new Font("Arial", Font.BOLD, 17));
-        unitButton.setFocusPainted(false);
-        allButtons.add(unitButton);
-        unitButton.addActionListener(e -> {
+        JComboBox<String> combo = new JComboBox<>(choices);
+        combo.setFont(new Font("Arial", Font.BOLD, 17));
+        panel.add(combo);
+        JLabel result = new JLabel("Result: ");
+        result.setFont(new Font("Arial", Font.BOLD, 22));
+        result.setOpaque(true);
+        result.setBorder(new EmptyBorder(10, 12, 10, 12));
+        resultLabels.add(result);
+        JButton button = new JButton("Convert");
+        button.setFont(new Font("Arial", Font.BOLD, 19));
+        button.setFocusPainted(false);
+        allButtons.add(button);
+        button.addActionListener(e -> {
             try {
-                double value = Double.parseDouble(unitInput.getText());
-                double result;
+                double value = Double.parseDouble(input.getText());
+                double converted;
                 String record;
-                if (unitCombo.getSelectedIndex() == 0) {
-                    result = converter.celsiusToFahrenheit(value);
-                    record = format(value) + " C = " + format(result) + " F";
-                } else if (unitCombo.getSelectedIndex() == 1) {
-                    result = converter.meterToKilometer(value);
-                    record = format(value) + " m = " + format(result) + " km";
+                if (combo.getSelectedIndex() == 0) {
+                    converted = converter.celsiusToFahrenheit(value);
+                    record = format(value) + " C = " + format(converted) + " F";
+                } else if (combo.getSelectedIndex() == 1) {
+                    converted = converter.meterToKilometer(value);
+                    record = format(value) + " m = " + format(converted) + " km";
                 } else {
-                    result = converter.kgToGram(value);
-                    record = format(value) + " kg = " + format(result) + " g";
+                    converted = converter.kgToGram(value);
+                    record = format(value) + " kg = " + format(converted) + " g";
                 }
-                unitResult.setText("Result: " + format(result));
+                result.setText("Result: " + format(converted));
                 addHistory(record);
             } catch (NumberFormatException ex) {
-                unitResult.setText("Result: enter a number first");
+                result.setText("Result: enter a number first");
             }
         });
-        unitPanel.add(unitButton);
-        unitPanel.add(unitResult);
-        panel.add(unitPanel);
+        panel.add(button);
+        panel.add(result);
+        panel.add(new JLabel());
+        return panel;
+    }
 
-        // ---- Number system section ----
-        // Decimal to binary, octal and hexadecimal. Java's
-        // Integer class has ready methods for this.
-        JPanel numberPanel = new JPanel(new GridLayout(5, 1, 8, 8));
-        allPanels.add(numberPanel);
-        JLabel numberTitle = new JLabel("Number System (from Decimal)");
-        numberTitle.setFont(new Font("Arial", Font.BOLD, 20));
-        numberPanel.add(numberTitle);
-        JTextField numberInput = new JTextField();
-        numberInput.setFont(new Font("Arial", Font.BOLD, 20));
-        numberInput.setHorizontalAlignment(SwingConstants.RIGHT);
-        allFields.add(numberInput);
-        numberPanel.add(numberInput);
-        JLabel numberHint = new JLabel("Enter a whole decimal number, "
+    // Builds the Number System tab: decimal to binary, octal and
+    // hexadecimal. Java's Integer class has ready methods for this.
+    private JPanel buildNumberPanel() {
+        JPanel panel = new JPanel(new GridLayout(6, 1, 12, 12));
+        panel.setBorder(new EmptyBorder(24, 16, 16, 16));
+        allPanels.add(panel);
+
+        JLabel title = new JLabel("Number System Converter");
+        title.setFont(new Font("Arial", Font.BOLD, 24));
+        panel.add(title);
+        JTextField input = new JTextField();
+        input.setFont(new Font("Arial", Font.BOLD, 24));
+        input.setHorizontalAlignment(SwingConstants.RIGHT);
+        allFields.add(input);
+        panel.add(input);
+        JLabel hint = new JLabel("Enter a whole decimal number, "
                 + "for example 10");
-        numberHint.setFont(new Font("Arial", Font.PLAIN, 14));
-        numberPanel.add(numberHint);
-        JLabel numberResult = new JLabel("<html>Binary: <br>Octal: "
+        hint.setFont(new Font("Arial", Font.PLAIN, 16));
+        panel.add(hint);
+        JLabel result = new JLabel("<html>Binary: <br>Octal: "
                 + "<br>Hexadecimal: </html>");
-        numberResult.setFont(new Font("Arial", Font.BOLD, 16));
-        numberResult.setOpaque(true);
-        numberResult.setBorder(new EmptyBorder(8, 10, 8, 10));
-        resultLabels.add(numberResult);
-        JButton numberButton = new JButton("Convert");
-        numberButton.setFont(new Font("Arial", Font.BOLD, 17));
-        numberButton.setFocusPainted(false);
-        allButtons.add(numberButton);
-        numberButton.addActionListener(e -> {
+        result.setFont(new Font("Arial", Font.BOLD, 20));
+        result.setOpaque(true);
+        result.setBorder(new EmptyBorder(10, 12, 10, 12));
+        resultLabels.add(result);
+        JButton button = new JButton("Convert");
+        button.setFont(new Font("Arial", Font.BOLD, 19));
+        button.setFocusPainted(false);
+        allButtons.add(button);
+        button.addActionListener(e -> {
             try {
-                int value = Integer.parseInt(numberInput.getText().trim());
+                int value = Integer.parseInt(input.getText().trim());
                 String binary = Integer.toBinaryString(value);
                 String octal = Integer.toOctalString(value);
                 String hex = Integer.toHexString(value).toUpperCase();
-                numberResult.setText("<html>Binary: " + binary
+                result.setText("<html>Binary: " + binary
                         + "<br>Octal: " + octal
                         + "<br>Hexadecimal: " + hex + "</html>");
                 addHistory(value + " in binary = " + binary);
             } catch (NumberFormatException ex) {
-                numberResult.setText("Enter a whole decimal number first");
+                result.setText("Enter a whole decimal number first");
             }
         });
-        numberPanel.add(numberButton);
-        numberPanel.add(numberResult);
-        panel.add(numberPanel);
+        panel.add(button);
+        panel.add(result);
+        panel.add(new JLabel());
         return panel;
     }
 
     // Builds the History tab: the list and a Clear History button
     private JPanel buildHistoryPanel() {
-        JPanel panel = new JPanel(new BorderLayout(8, 8));
-        panel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        JPanel panel = new JPanel(new BorderLayout(8, 14));
+        panel.setBorder(new EmptyBorder(20, 12, 12, 12));
         allPanels.add(panel);
         historyArea.setEditable(false);
-        historyArea.setFont(new Font("Arial", Font.PLAIN, 16));
+        // Same Arial bold font as the calculator buttons, but bigger
+        historyArea.setFont(new Font("Arial", Font.BOLD, 20));
+        historyArea.setMargin(new java.awt.Insets(10, 12, 10, 12));
         panel.add(new JScrollPane(historyArea), BorderLayout.CENTER);
         JButton clearButton = new JButton("Clear History");
-        clearButton.setFont(new Font("Arial", Font.BOLD, 15));
+        clearButton.setFont(new Font("Arial", Font.BOLD, 18));
         clearButton.addActionListener(e -> {
             history.clearHistory();
             refreshHistory();

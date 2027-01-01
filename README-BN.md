@@ -2,7 +2,7 @@
 
 Java Programming (28541) প্রজেক্ট, Group A। Java Swing দিয়ে বানানো
 Graphic UI, আসল স্মার্ট calculator-এর মতো window (430×640, size fixed),
-উপরে Calculator, Converter আর History নামে তিনটা tab।
+উপরে Calculator, Unit, Number আর History নামে চারটা tab।
 ম্যামের requirement অনুযায়ী ৬টা class।
 
 ## কীভাবে চালাবে
@@ -28,12 +28,14 @@ VS Code-এ `Main.java` খুলে Run চাপলেই window খুলব�
   C, ⌫, ±, π, e, Ans (শেষ ফলাফল ফিরিয়ে আনে), Dark (dark mode)
 - **Scientific বাটন:** %, x! (factorial), 1/x, x², √, x^y, log, ln,
   sin, cos, tan
-- **Converter tab:** main page-এর মতোই সাজানো। উপরে unit converter
-  (dropdown থেকে Celsius to Fahrenheit, Meter to Kilometer, KG to
-  Gram বাছাই করে কমলা Convert বাটন), নিচে number system converter
-  (decimal সংখ্যা দিলে binary, octal, hexadecimal আলাদা লাইনে দেখায়)।
-  Dark mode চালু করলে এই page-ও dark হয়
-- **History tab:** প্রতিটা হিসাব নম্বরসহ জমা হয়, নিচে Clear History
+- **Unit tab:** main page-এর মতোই সাজানো unit converter (dropdown
+  থেকে Celsius to Fahrenheit, Meter to Kilometer, KG to Gram বাছাই
+  করে কমলা Convert বাটন)।
+- **Number tab:** আলাদা tab-এ number system converter (decimal
+  সংখ্যা দিলে binary, octal, hexadecimal আলাদা লাইনে দেখায়)।
+  Dark mode চালু করলে এই page-গুলোও dark হয়
+- **History tab:** প্রতিটা হিসাব নম্বরসহ বড় লেখায় জমা হয়
+  (বাটনের মতোই Arial bold font), নিচে Clear History
 - **Keyboard support:** কিবোর্ডের সংখ্যা, +, −, *, /, Enter (=),
   Esc (C), Backspace দিয়েও calculator চলে
 
@@ -52,9 +54,9 @@ Event Dispatch Thread-এ।
 ### 2. Calculator.java
 সবচেয়ে বড় class, দুইটা কাজ করে:
 - **Window বানানো:** `JFrame` extend করে, উপরে `JTabbedPane` দিয়ে
-  Calculator, Converter আর History নামে তিনটা tab বসায়। প্রতিটা
+  Calculator, Unit, Number আর History নামে চারটা tab বসায়। প্রতিটা
   tab-এর panel আলাদা method-এ বানানো (`buildCalculatorPanel()`,
-  `buildConverterPanel()`, `buildHistoryPanel()`)। Calculator tab-এ
+  `buildUnitPanel()`, `buildNumberPanel()`, `buildHistoryPanel()`)। Calculator tab-এ
   expression line (`JLabel`), display (`JTextField`) আর বাটনের panel
   (`GridLayout` 7 সারি × 5 কলাম)। Window-র size 430×640 fixed
   (`setResizable(false)`)। বাটনের নামগুলো একটা array-তে রেখে loop
@@ -63,7 +65,7 @@ Event Dispatch Thread-এ।
   দেয়; operator আর = বাটন সবসময় কমলা থাকে।
 - **Keyboard:** `setupKeyboard()` কিবোর্ডের key-গুলোকে বাটনের
   label-এর সঙ্গে জুড়ে দেয়, তাই key চাপলেও একই handleButton() চলে।
-- **Converter tab:** unit conversion-এ `JComboBox` (dropdown) থেকে
+- **Unit tab:** unit conversion-এ `JComboBox` (dropdown) থেকে
   বাছাই করা হয়; number system-এ Java-র তৈরি
   `Integer.toBinaryString()`, `toOctalString()`, `toHexString()`
   method ব্যবহার হয়।
@@ -106,8 +108,8 @@ Java-র `Math` class ব্যবহার করে। কোণ degree-তে
   তাই Calculator নিজেই একটা window।
 - **Layout manager কেন?** BorderLayout জিনিসগুলোকে উপরে/নিচে বসায়,
   GridLayout বাটনগুলোকে সারি-কলামে সাজায়।
-- **JTabbedPane কী?** উপরে tab বসায়; Calculator, Converter, History
-  tab-এ ক্লিক করলে সেই tab-এর panel দেখায়।
+- **JTabbedPane কী?** উপরে tab বসায়; Calculator, Unit, Number,
+  History tab-এ ক্লিক করলে সেই tab-এর panel দেখায়।
 - **Display কীভাবে কাজ করে?** বড় লাইনে পুরো expression লেখা হয়
   (20 + 30), নিচে হালকা preview-তে ফলাফল (= 50)। = চাপলে
   expression মুছে ফলাফল বড় লাইনে ওঠে। refreshDisplay() method
