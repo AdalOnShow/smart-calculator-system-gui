@@ -65,6 +65,10 @@ public class Calculator extends JFrame {
     // The number being typed right now. The display shows the
     // whole expression, so the current number is kept separately.
     private String current = "0";
+    // Every number and operator pressed so far, in order, so the
+    // whole chain (1 + 2 + 3 + 4 + 5) stays on the display
+    // until = is pressed.
+    private ArrayList<String> expressionParts = new ArrayList<>();
 
     public Calculator() {
         super("Smart Calculator System");
@@ -352,6 +356,7 @@ public class Calculator extends JFrame {
                 current = "0";
                 firstNumber = 0;
                 operator = "";
+                expressionParts.clear();
                 startNewNumber = true;
                 refreshDisplay();
             } else if (label.equals("⌫")) {
@@ -388,6 +393,7 @@ public class Calculator extends JFrame {
             // Example: division by zero, square root of a negative number.
             current = "0";
             operator = "";
+            expressionParts.clear();
             startNewNumber = true;
             display.setText("Error");
             preview.setText(" ");
@@ -395,19 +401,20 @@ public class Calculator extends JFrame {
     }
 
     // Draws the display like a smart calculator. The big line
-    // shows the expression being typed (20, then 20 +, then
-    // 20 + 30) and the faded line below previews the result
-    // (= 50) before the = button is pressed.
+    // shows the whole expression typed so far, even a long chain
+    // like 1 + 2 + 3 + 4 + 5. Nothing disappears when an operator
+    // is pressed; only = clears the expression and moves the
+    // result up. The faded line below previews the result.
     private void refreshDisplay() {
-        if (operator.isEmpty()) {
-            display.setText(current);
-            preview.setText(" ");
-        } else if (startNewNumber) {
-            display.setText(format(firstNumber) + " " + operator);
-            preview.setText(" ");
-        } else {
-            display.setText(format(firstNumber) + " " + operator
-                    + " " + current);
+        StringBuilder text = new StringBuilder();
+        for (String part : expressionParts) {
+            text.append(part).append(" ");
+        }
+        if (!startNewNumber || expressionParts.isEmpty()) {
+            text.append(current);
+        }
+        display.setText(text.toString().trim());
+        if (!operator.isEmpty() && !startNewNumber) {
             try {
                 double result = compute(firstNumber,
                         Double.parseDouble(current), operator);
@@ -415,6 +422,8 @@ public class Calculator extends JFrame {
             } catch (IllegalArgumentException e) {
                 preview.setText(" ");
             }
+        } else {
+            preview.setText(" ");
         }
     }
 
@@ -430,12 +439,20 @@ public class Calculator extends JFrame {
     }
 
     // Removes the last digit. If an operator was just pressed,
-    // backspace removes the operator instead, like a smart calculator.
+    // backspace removes the operator and brings back the last
+    // number for editing, like a smart calculator.
     private void backspace() {
         if (startNewNumber && !operator.isEmpty()) {
-            operator = "";
-            current = format(firstNumber);
+            expressionParts.remove(expressionParts.size() - 1);
+            current = expressionParts.remove(expressionParts.size() - 1);
             startNewNumber = false;
+            if (expressionParts.isEmpty()) {
+                operator = "";
+                firstNumber = 0;
+            } else {
+                operator = expressionParts.get(expressionParts.size() - 1);
+                firstNumber = runningResult();
+            }
         } else if (!startNewNumber && current.length() > 1) {
             current = current.substring(0, current.length() - 1);
         } else {
@@ -443,6 +460,18 @@ public class Calculator extends JFrame {
             startNewNumber = true;
         }
         refreshDisplay();
+    }
+
+    // Calculates the chain typed so far from left to right,
+    // for example 1 + 2 + 3 gives 6. Used after backspace.
+    private double runningResult() {
+        double result = Double.parseDouble(expressionParts.get(0));
+        for (int i = 1; i + 1 < expressionParts.size(); i += 2) {
+            result = compute(result,
+                    Double.parseDouble(expressionParts.get(i + 1)),
+                    expressionParts.get(i));
+        }
+        return result;
     }
 
     // Changes the sign of the current number (5 becomes -5)
@@ -455,39 +484,48 @@ public class Calculator extends JFrame {
         refreshDisplay();
     }
 
-    // Remembers the first number and the operator. The display
-    // keeps showing them (20 +) while the second number is typed.
-    // If an operator was already chosen, the pending calculation
-    // is finished first, so chains like 2 + 3 + 4 work.
+    // Adds the current number and the operator to the expression
+    // chain, so 1 + 2 + 3 stays fully visible on the display.
+    // The running result is remembered for the preview line.
+    // Pressing a different operator right after an operator
+    // simply changes that operator.
     private void chooseOperator(String newOperator) {
         double value = Double.parseDouble(current);
-        if (!operator.isEmpty() && !startNewNumber) {
-            double result = compute(firstNumber, value, operator);
-            addHistory(format(firstNumber) + " " + operator + " "
-                    + format(value) + " = " + format(result));
-            firstNumber = result;
-            lastAnswer = result;
-        } else if (operator.isEmpty()) {
+        if (!operator.isEmpty() && startNewNumber) {
+            expressionParts.set(expressionParts.size() - 1, newOperator);
+        } else if (!operator.isEmpty()) {
+            firstNumber = compute(firstNumber, value, operator);
+            expressionParts.add(current);
+            expressionParts.add(newOperator);
+        } else {
             firstNumber = value;
+            expressionParts.add(current);
+            expressionParts.add(newOperator);
         }
         operator = newOperator;
         startNewNumber = true;
         refreshDisplay();
     }
 
-    // The = button: the expression disappears and the result
-    // moves up to the big display, like a smart calculator.
+    // The = button: the whole expression disappears and the
+    // result moves up to the big display, like a smart calculator.
+    // The full chain is saved in the history.
     private void calculate() {
         if (operator.isEmpty() || startNewNumber) {
             return;
         }
         double secondNumber = Double.parseDouble(current);
         double result = compute(firstNumber, secondNumber, operator);
-        addHistory(format(firstNumber) + " " + operator + " "
-                + format(secondNumber) + " = " + format(result));
+        StringBuilder record = new StringBuilder();
+        for (String part : expressionParts) {
+            record.append(part).append(" ");
+        }
+        record.append(current).append(" = ").append(format(result));
+        addHistory(record.toString());
         current = format(result);
         lastAnswer = result;
         operator = "";
+        expressionParts.clear();
         startNewNumber = true;
         refreshDisplay();
     }
