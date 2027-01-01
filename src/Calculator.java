@@ -1,4 +1,6 @@
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.JButton;
@@ -6,9 +8,11 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.border.EmptyBorder;
 
 /**
  * Calculator class
@@ -18,10 +22,10 @@ import javax.swing.SwingConstants;
  * it creates objects of BasicOperations, ScientificOperations,
  * History and UnitConverter and uses their methods.
  *
- * The window has three parts:
- *   - a display at the top, showing the number and the result
- *   - buttons in the middle, like a real calculator
- *   - a history box on the right, showing previous calculations
+ * The window has two tabs at the top:
+ *   - Calculator tab: display and buttons, like a real calculator
+ *   - History tab: previous calculations and a Clear History button
+ * Clicking a tab shows that tab's panel.
  */
 public class Calculator extends JFrame {
 
@@ -44,17 +48,26 @@ public class Calculator extends JFrame {
     public Calculator() {
         super("Smart Calculator System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(720, 460);
+        // Fixed calculator size: 430 wide, 580 tall, like a real
+        // calculator. setResizable(false) keeps it perfect.
+        setSize(430, 580);
+        setResizable(false);
         setLocationRelativeTo(null); // open in the center of the screen
-        setLayout(new BorderLayout(10, 10));
 
-        // Display at the top
+        // ---- Calculator tab ----
+        JPanel calculatorPanel = new JPanel(new BorderLayout(8, 8));
+        calculatorPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+        calculatorPanel.setBackground(new Color(245, 245, 245));
+
+        // Display at the top of the calculator
         display.setEditable(false);
         display.setHorizontalAlignment(SwingConstants.RIGHT);
-        display.setFont(new Font("Arial", Font.BOLD, 28));
-        add(display, BorderLayout.NORTH);
+        display.setFont(new Font("Arial", Font.BOLD, 36));
+        display.setPreferredSize(new Dimension(0, 70));
+        display.setBackground(Color.WHITE);
+        calculatorPanel.add(display, BorderLayout.NORTH);
 
-        // Buttons in the middle, arranged in 6 rows and 5 columns.
+        // Buttons below the display, 6 rows and 5 columns.
         // The labels are kept in an array and a loop creates every
         // button, so we do not write the same code 30 times.
         String[] labels = {
@@ -65,33 +78,56 @@ public class Calculator extends JFrame {
             "1", "2", "3", "-", "π",
             "0", ".", "=", "+", ""
         };
-        JPanel buttonPanel = new JPanel(new GridLayout(6, 5, 5, 5));
+        JPanel buttonPanel = new JPanel(new GridLayout(6, 5, 6, 6));
+        buttonPanel.setBackground(new Color(245, 245, 245));
         for (String label : labels) {
             if (label.isEmpty()) {
                 buttonPanel.add(new JLabel());
                 continue;
             }
             JButton button = new JButton(label);
-            button.setFont(new Font("Arial", Font.PLAIN, 16));
+            button.setFont(new Font("Arial", Font.BOLD, 16));
+            button.setFocusPainted(false);
+            // Colors like a real calculator: orange for = and the
+            // operators, light gray for the other special buttons,
+            // white for digits.
+            if (label.equals("=") || label.equals("+") || label.equals("-")
+                    || label.equals("*") || label.equals("/")) {
+                button.setBackground(new Color(255, 149, 0));
+                button.setForeground(Color.WHITE);
+            } else if (!label.matches("[0-9.]")) {
+                button.setBackground(new Color(220, 220, 220));
+            } else {
+                button.setBackground(Color.WHITE);
+            }
             // When this button is clicked, handleButton() runs
             // with this button's label.
             button.addActionListener(e -> handleButton(label));
             buttonPanel.add(button);
         }
-        add(buttonPanel, BorderLayout.CENTER);
+        calculatorPanel.add(buttonPanel, BorderLayout.CENTER);
 
-        // History box on the right side of the same window
-        JPanel historyPanel = new JPanel(new BorderLayout(5, 5));
-        historyPanel.add(new JLabel("History"), BorderLayout.NORTH);
+        // ---- History tab ----
+        JPanel historyPanel = new JPanel(new BorderLayout(8, 8));
+        historyPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
         historyArea.setEditable(false);
+        historyArea.setFont(new Font("Arial", Font.PLAIN, 16));
         historyPanel.add(new JScrollPane(historyArea), BorderLayout.CENTER);
         JButton clearButton = new JButton("Clear History");
+        clearButton.setFont(new Font("Arial", Font.BOLD, 15));
         clearButton.addActionListener(e -> {
             history.clearHistory();
             refreshHistory();
         });
         historyPanel.add(clearButton, BorderLayout.SOUTH);
-        add(historyPanel, BorderLayout.EAST);
+
+        // Tab bar at the top of the window. The calculator shows
+        // first; clicking History shows the history panel.
+        JTabbedPane tabs = new JTabbedPane();
+        tabs.setFont(new Font("Arial", Font.BOLD, 15));
+        tabs.addTab("Calculator", calculatorPanel);
+        tabs.addTab("History", historyPanel);
+        add(tabs);
     }
 
     // Runs every time any calculator button is clicked.

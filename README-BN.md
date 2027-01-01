@@ -1,7 +1,8 @@
 # Smart Calculator System (GUI) — প্রজেক্ট গাইড (বাংলা)
 
 Java Programming (28541) প্রজেক্ট, Group A। Java Swing দিয়ে বানানো
-Graphic UI, আসল calculator-এর মতো window, history একই window-র ডান পাশে।
+Graphic UI, আসল calculator-এর মতো window (430×580, size fixed),
+উপরে Calculator আর History নামে দুইটা tab।
 ম্যামের requirement অনুযায়ী ৬টা class।
 
 ## কীভাবে চালাবে
@@ -23,8 +24,8 @@ VS Code-এ `Main.java` খুলে Run চাপলেই window খুলব�
   ⌫ (শেষ অঙ্ক মুছা), ± (চিহ্ন বদল), π
 - উপরের সারিতে **scientific বাটন**: x², √, x^y, sin, cos, tan
 - ডানদিকের কলামে **unit converter বাটন**: °C→°F, m→km, kg→g
-- ডান পাশে **History বাক্স**: প্রতিটা হিসাব নম্বরসহ জমা হয়,
-  নিচে Clear History বাটন
+- উপরে **tab bar**: Calculator tab-এ calculator, History tab-এ
+  ক্লিক করলে প্রতিটা হিসাব নম্বরসহ দেখা যায়, নিচে Clear History বাটন
 
 ব্যবহার: সংখ্যা চাপো, operator চাপো, আবার সংখ্যা, তারপর =।
 Scientific আর converter বাটন display-র সংখ্যার উপর সঙ্গে সঙ্গে কাজ করে।
@@ -40,11 +41,14 @@ Event Dispatch Thread-এ।
 
 ### 2. Calculator.java
 সবচেয়ে বড় class, দুইটা কাজ করে:
-- **Window বানানো:** `JFrame` extend করে, `BorderLayout` দিয়ে উপরে
-  display (`JTextField`), মাঝখানে বাটনের panel (`GridLayout` 6 সারি ×
-  5 কলাম), ডান পাশে history বাক্স (`JTextArea`) বসায়। বাটনের নামগুলো
-  একটা array-তে রেখে loop দিয়ে সব বাটন বানানো হয়, তাই একই কোড
-  ৩০ বার লিখতে হয়নি।
+- **Window বানানো:** `JFrame` extend করে, উপরে `JTabbedPane` দিয়ে
+  Calculator আর History নামে দুইটা tab বসায়। Calculator tab-এ
+  `BorderLayout` দিয়ে উপরে display (`JTextField`), নিচে বাটনের panel
+  (`GridLayout` 6 সারি × 5 কলাম); History tab-এ history বাক্স
+  (`JTextArea`) আর Clear History বাটন। Window-র size 430×580 fixed
+  (`setResizable(false)`), operator আর = বাটন কমলা, বাকি special
+  বাটন হালকা ধূসর, সংখ্যার বাটন সাদা। বাটনের নামগুলো একটা array-তে
+  রেখে loop দিয়ে সব বাটন বানানো হয়, তাই একই কোড ৩০ বার লিখতে হয়নি।
 - **হিসাব পরিচালনা:** প্রতিটা বাটনে `addActionListener` লাগানো আছে।
   বাটনে click হলে `handleButton(label)` চলে, label দেখে বোঝে কোন
   বাটন চাপা হয়েছে। নিজে হিসাব না করে BasicOperations,
@@ -80,9 +84,10 @@ Java-র `Math` class ব্যবহার করে। কোণ degree-তে
   বাক্স বানাতে ব্যবহার হয়। আলাদা setup লাগে না।
 - **JFrame কী?** Window-টাই। Calculator class JFrame extend করেছে,
   তাই Calculator নিজেই একটা window।
-- **Layout manager কেন?** BorderLayout জিনিসগুলোকে উপরে/মাঝখানে/ডানে
-  বসায়, GridLayout বাটনগুলোকে সারি-কলামে সাজায়। Window বড়-ছোট
-  করলেও সাজানো ঠিক থাকে।
+- **Layout manager কেন?** BorderLayout জিনিসগুলোকে উপরে/নিচে বসায়,
+  GridLayout বাটনগুলোকে সারি-কলামে সাজায়।
+- **JTabbedPane কী?** উপরে tab বসায়; Calculator tab-এ ক্লিক করলে
+  calculator, History tab-এ ক্লিক করলে history দেখায়।
 - **ActionListener কী?** বাটনে click হলে কোন কোড চলবে সেটা বলে দেয়।
   এখানে প্রতিটা বাটন নিজের নামসহ handleButton() call করে।
 - **বাটন array আর loop দিয়ে কেন?** ৩০টা বাটনের জন্য একই কোড ৩০ বার
