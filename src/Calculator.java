@@ -24,18 +24,44 @@ import javax.swing.border.EmptyBorder;
 /**
  * Calculator class
  * ----------------
- * This class builds the calculator window (GUI) using Java Swing
- * and manages every calculation. It does not calculate by itself:
- * it creates objects of BasicOperations, ScientificOperations,
- * History and UnitConverter and uses their methods.
+ * This is the main class of the Smart Calculator System. It has
+ * two responsibilities:
  *
- * The window has three tabs at the top:
- *   - Calculator tab: expression line, display and buttons,
- *     like a real smart calculator. The keyboard also works.
- *   - Converter tab: unit conversion and number system conversion
- *     (decimal to binary, octal and hexadecimal).
- *   - History tab: previous calculations and a Clear History button.
- * A Dark button switches the whole window to a dark theme.
+ * 1. Building the graphical user interface (GUI) with Java Swing.
+ *    The window has three tabs at the top:
+ *      - Calculator tab: a smart-calculator display and buttons.
+ *        The big line shows the whole expression being typed,
+ *        even a long chain like 1 + 2 + 3 + 4 + 5, and the faded
+ *        line below previews the result before = is pressed.
+ *        The keyboard also works for digits and operators.
+ *      - Converter tab: inside it, two sub-tabs, Unit Converter
+ *        and Number System, so more converters can be added
+ *        later as new sub-tabs.
+ *      - History tab: previous calculations in big text, with a
+ *        Clear History button.
+ *    A Dark button switches the whole window between light and
+ *    dark themes.
+ *
+ * 2. Managing every calculation. This class does not calculate
+ *    by itself. It creates one object of each operation class
+ *    (BasicOperations, ScientificOperations, History and
+ *    UnitConverter) and calls their methods. This separation of
+ *    responsibilities is the design the project requirement asks
+ *    for: the GUI manages input and display, the operation
+ *    classes do the mathematics.
+ *
+ * How the calculator state works:
+ * While the user types, the class remembers the number being
+ * typed (current), the running result of the chain so far
+ * (firstNumber), the pending operator (operator), and every
+ * number and operator pressed (expressionParts), so the full
+ * expression stays visible until = is pressed. The last result
+ * is also remembered for the Ans button.
+ *
+ * Why Swing:
+ * Swing is Java's built-in GUI library. It needs no extra
+ * installation or setup, which keeps the project simple to run
+ * on any computer that has Java.
  */
 public class Calculator extends JFrame {
 
@@ -81,7 +107,7 @@ public class Calculator extends JFrame {
 
         // Three tabs at the top of the window
         JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(new Font("Arial", Font.BOLD, 15));
+        tabs.setFont(new Font("Arial", Font.BOLD, 18));
         tabs.addTab("Calculator", buildCalculatorPanel());
         tabs.addTab("Converter", buildConverterPanel());
         tabs.addTab("History", buildHistoryPanel());
@@ -150,7 +176,7 @@ public class Calculator extends JFrame {
         panel.setBorder(new EmptyBorder(14, 8, 8, 8));
         allPanels.add(panel);
         JTabbedPane converterTabs = new JTabbedPane();
-        converterTabs.setFont(new Font("Arial", Font.BOLD, 14));
+        converterTabs.setFont(new Font("Arial", Font.BOLD, 16));
         converterTabs.addTab("Unit Converter", buildUnitPanel());
         converterTabs.addTab("Number System", buildNumberPanel());
         panel.add(converterTabs, BorderLayout.CENTER);
@@ -222,18 +248,29 @@ public class Calculator extends JFrame {
     // methods: parseInt(text, base) reads a number in any base,
     // and toBinaryString/toOctalString/toHexString write it back.
     private JPanel buildNumberPanel() {
-        JPanel panel = new JPanel(new GridLayout(7, 1, 12, 12));
+        // BoxLayout stacks components vertically. Each component
+        // gets its own fixed height below, so the four-line result
+        // box always has enough room and is never cropped.
+        JPanel panel = new JPanel();
+        panel.setLayout(new javax.swing.BoxLayout(panel,
+                javax.swing.BoxLayout.Y_AXIS));
         panel.setBorder(new EmptyBorder(24, 16, 16, 16));
         allPanels.add(panel);
 
         JLabel title = new JLabel("Number System Converter");
         title.setFont(new Font("Arial", Font.BOLD, 24));
+        title.setPreferredSize(new Dimension(380, 40));
+        title.setMaximumSize(new Dimension(1000, 40));
         panel.add(title);
+        panel.add(javax.swing.Box.createVerticalStrut(12));
         JTextField input = new JTextField();
         input.setFont(new Font("Arial", Font.BOLD, 24));
         input.setHorizontalAlignment(SwingConstants.RIGHT);
         allFields.add(input);
+        input.setPreferredSize(new Dimension(380, 55));
+        input.setMaximumSize(new Dimension(1000, 55));
         panel.add(input);
+        panel.add(javax.swing.Box.createVerticalStrut(12));
         // Dropdown to control the input type. The bases are
         // decimal 10, binary 2, octal 8, hexadecimal 16.
         String[] inputTypes = {
@@ -243,11 +280,17 @@ public class Calculator extends JFrame {
         int[] bases = {10, 2, 8, 16};
         JComboBox<String> combo = new JComboBox<>(inputTypes);
         combo.setFont(new Font("Arial", Font.BOLD, 17));
+        combo.setPreferredSize(new Dimension(380, 48));
+        combo.setMaximumSize(new Dimension(1000, 48));
         panel.add(combo);
+        panel.add(javax.swing.Box.createVerticalStrut(12));
         JLabel hint = new JLabel("Choose the input type, then write "
                 + "the number");
         hint.setFont(new Font("Arial", Font.PLAIN, 16));
+        hint.setPreferredSize(new Dimension(380, 30));
+        hint.setMaximumSize(new Dimension(1000, 30));
         panel.add(hint);
+        panel.add(javax.swing.Box.createVerticalStrut(12));
         JLabel result = new JLabel("<html>Decimal: <br>Binary: "
                 + "<br>Octal: <br>Hexadecimal: </html>");
         result.setFont(new Font("Arial", Font.BOLD, 20));
@@ -276,9 +319,15 @@ public class Calculator extends JFrame {
                         + "for the chosen input type");
             }
         });
+        button.setPreferredSize(new Dimension(380, 55));
+        button.setMaximumSize(new Dimension(1000, 55));
         panel.add(button);
+        panel.add(javax.swing.Box.createVerticalStrut(12));
+        // Tall enough for all four lines: Decimal, Binary,
+        // Octal and Hexadecimal, with nothing cropped.
+        result.setPreferredSize(new Dimension(380, 140));
+        result.setMaximumSize(new Dimension(1000, 140));
         panel.add(result);
-        panel.add(new JLabel());
         return panel;
     }
 
