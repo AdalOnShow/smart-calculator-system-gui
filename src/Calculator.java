@@ -83,8 +83,7 @@ public class Calculator extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(new Font("Arial", Font.BOLD, 15));
         tabs.addTab("Calculator", buildCalculatorPanel());
-        tabs.addTab("Unit", buildUnitPanel());
-        tabs.addTab("Number", buildNumberPanel());
+        tabs.addTab("Converter", buildConverterPanel());
         tabs.addTab("History", buildHistoryPanel());
         add(tabs);
         applyTheme();
@@ -143,7 +142,22 @@ public class Calculator extends JFrame {
         return panel;
     }
 
-    // Builds the Unit Converter tab, in the same style as the
+    // Builds the Converter tab. Inside it there are sub-tabs,
+    // one for each converter: Unit Converter and Number System.
+    // More converters can be added here later as new sub-tabs.
+    private JPanel buildConverterPanel() {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(new EmptyBorder(14, 8, 8, 8));
+        allPanels.add(panel);
+        JTabbedPane converterTabs = new JTabbedPane();
+        converterTabs.setFont(new Font("Arial", Font.BOLD, 14));
+        converterTabs.addTab("Unit Converter", buildUnitPanel());
+        converterTabs.addTab("Number System", buildNumberPanel());
+        panel.add(converterTabs, BorderLayout.CENTER);
+        return panel;
+    }
+
+    // Builds the Unit Converter sub-tab, in the same style as the
     // main calculator page: big input box, orange Convert button
     // and a clear result box.
     private JPanel buildUnitPanel() {
@@ -201,7 +215,7 @@ public class Calculator extends JFrame {
         return panel;
     }
 
-    // Builds the Number System tab: decimal to binary, octal and
+    // Builds the Number System sub-tab: decimal to binary, octal and
     // hexadecimal. Java's Integer class has ready methods for this.
     private JPanel buildNumberPanel() {
         JPanel panel = new JPanel(new GridLayout(6, 1, 12, 12));
