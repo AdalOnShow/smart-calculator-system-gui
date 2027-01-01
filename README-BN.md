@@ -1,8 +1,8 @@
 # Smart Calculator System (GUI) — প্রজেক্ট গাইড (বাংলা)
 
 Java Programming (28541) প্রজেক্ট, Group A। Java Swing দিয়ে বানানো
-Graphic UI, আসল calculator-এর মতো window (430×580, size fixed),
-উপরে Calculator আর History নামে দুইটা tab।
+Graphic UI, আসল স্মার্ট calculator-এর মতো window (430×640, size fixed),
+উপরে Calculator, Converter আর History নামে তিনটা tab।
 ম্যামের requirement অনুযায়ী ৬টা class।
 
 ## কীভাবে চালাবে
@@ -19,16 +19,21 @@ VS Code-এ `Main.java` খুলে Run চাপলেই window খুলব�
 
 ## Window-তে কী কী আছে
 
-- উপরে **display**: সংখ্যা আর ফলাফল দেখায়
-- মাঝখানে **বাটন**: সংখ্যা 0–9, দশমিক, +, −, *, /, =, C (সব মুছা),
-  ⌫ (শেষ অঙ্ক মুছা), ± (চিহ্ন বদল), π
-- উপরের সারিতে **scientific বাটন**: x², √, x^y, sin, cos, tan
-- ডানদিকের কলামে **unit converter বাটন**: °C→°F, m→km, kg→g
-- উপরে **tab bar**: Calculator tab-এ calculator, History tab-এ
-  ক্লিক করলে প্রতিটা হিসাব নম্বরসহ দেখা যায়, নিচে Clear History বাটন
+- **Calculator tab:** উপরে ছোট expression line (যেমন 10 + 5 =),
+  তার নিচে বড় display। বাটন: সংখ্যা 0–9, 00, দশমিক, +, −, *, /, =,
+  C, ⌫, ±, π, e, Ans (শেষ ফলাফল ফিরিয়ে আনে), Dark (dark mode)
+- **Scientific বাটন:** %, x! (factorial), 1/x, x², √, x^y, log, ln,
+  sin, cos, tan
+- **Converter tab:** উপরে unit converter (dropdown থেকে Celsius to
+  Fahrenheit, Meter to Kilometer, KG to Gram বাছাই করে Convert),
+  নিচে number system converter (decimal সংখ্যা দিলে binary, octal,
+  hexadecimal দেখায়)
+- **History tab:** প্রতিটা হিসাব নম্বরসহ জমা হয়, নিচে Clear History
+- **Keyboard support:** কিবোর্ডের সংখ্যা, +, −, *, /, Enter (=),
+  Esc (C), Backspace দিয়েও calculator চলে
 
 ব্যবহার: সংখ্যা চাপো, operator চাপো, আবার সংখ্যা, তারপর =।
-Scientific আর converter বাটন display-র সংখ্যার উপর সঙ্গে সঙ্গে কাজ করে।
+Scientific বাটন display-র সংখ্যার উপর সঙ্গে সঙ্গে কাজ করে।
 যেমন 30 চেপে sin চাপলেই 0.5। কোণ degree-তে।
 
 ## প্রতিটা class কী করে
@@ -42,13 +47,21 @@ Event Dispatch Thread-এ।
 ### 2. Calculator.java
 সবচেয়ে বড় class, দুইটা কাজ করে:
 - **Window বানানো:** `JFrame` extend করে, উপরে `JTabbedPane` দিয়ে
-  Calculator আর History নামে দুইটা tab বসায়। Calculator tab-এ
-  `BorderLayout` দিয়ে উপরে display (`JTextField`), নিচে বাটনের panel
-  (`GridLayout` 6 সারি × 5 কলাম); History tab-এ history বাক্স
-  (`JTextArea`) আর Clear History বাটন। Window-র size 430×580 fixed
-  (`setResizable(false)`), operator আর = বাটন কমলা, বাকি special
-  বাটন হালকা ধূসর, সংখ্যার বাটন সাদা। বাটনের নামগুলো একটা array-তে
-  রেখে loop দিয়ে সব বাটন বানানো হয়, তাই একই কোড ৩০ বার লিখতে হয়নি।
+  Calculator, Converter আর History নামে তিনটা tab বসায়। প্রতিটা
+  tab-এর panel আলাদা method-এ বানানো (`buildCalculatorPanel()`,
+  `buildConverterPanel()`, `buildHistoryPanel()`)। Calculator tab-এ
+  expression line (`JLabel`), display (`JTextField`) আর বাটনের panel
+  (`GridLayout` 7 সারি × 5 কলাম)। Window-র size 430×640 fixed
+  (`setResizable(false)`)। বাটনের নামগুলো একটা array-তে রেখে loop
+  দিয়ে সব বাটন বানানো হয়, তাই একই কোড ৩৫ বার লিখতে হয়নি।
+- **Dark mode:** `applyTheme()` method সব panel আর বাটনের রং বদলে
+  দেয়; operator আর = বাটন সবসময় কমলা থাকে।
+- **Keyboard:** `setupKeyboard()` কিবোর্ডের key-গুলোকে বাটনের
+  label-এর সঙ্গে জুড়ে দেয়, তাই key চাপলেও একই handleButton() চলে।
+- **Converter tab:** unit conversion-এ `JComboBox` (dropdown) থেকে
+  বাছাই করা হয়; number system-এ Java-র তৈরি
+  `Integer.toBinaryString()`, `toOctalString()`, `toHexString()`
+  method ব্যবহার হয়।
 - **হিসাব পরিচালনা:** প্রতিটা বাটনে `addActionListener` লাগানো আছে।
   বাটনে click হলে `handleButton(label)` চলে, label দেখে বোঝে কোন
   বাটন চাপা হয়েছে। নিজে হিসাব না করে BasicOperations,
@@ -65,9 +78,11 @@ operator), `startNewNumber` (পরের অঙ্ক চাপলে display �
 চাইলে exception throw করে, Calculator সেটা ধরে display-তে Error দেখায়।
 
 ### 4. ScientificOperations.java
-`square()`, `squareRoot()`, `power()`, `sin()`, `cos()`, `tan()`।
+`square()`, `squareRoot()`, `power()`, `sin()`, `cos()`, `tan()`,
+আর বাড়তি `percent()`, `factorial()`, `log()`, `ln()`, `reciprocal()`।
 Java-র `Math` class ব্যবহার করে। কোণ degree-তে নিয়ে
-`Math.toRadians()` দিয়ে radian-এ বদলায়।
+`Math.toRadians()` দিয়ে radian-এ বদলায়। Factorial loop দিয়ে হয়:
+5! মানে 1 থেকে 5 পর্যন্ত সব সংখ্যার গুণফল।
 
 ### 5. History.java
 সব হিসাব `ArrayList<String>`-এ রাখে। `addRecord()` যোগ করে,
@@ -86,8 +101,15 @@ Java-র `Math` class ব্যবহার করে। কোণ degree-তে
   তাই Calculator নিজেই একটা window।
 - **Layout manager কেন?** BorderLayout জিনিসগুলোকে উপরে/নিচে বসায়,
   GridLayout বাটনগুলোকে সারি-কলামে সাজায়।
-- **JTabbedPane কী?** উপরে tab বসায়; Calculator tab-এ ক্লিক করলে
-  calculator, History tab-এ ক্লিক করলে history দেখায়।
+- **JTabbedPane কী?** উপরে tab বসায়; Calculator, Converter, History
+  tab-এ ক্লিক করলে সেই tab-এর panel দেখায়।
+- **Expression line কী?** display-র উপরে ছোট লেখা, কোন হিসাবটা
+  করা হচ্ছে সেটা দেখায়, যেমন 10 + 5 =
+- **Ans বাটন কী করে?** শেষ হিসাবের ফলাফল মনে রেখে ফিরিয়ে আনে।
+- **Dark mode কীভাবে হয়?** applyTheme() সব component-এর background
+  আর লেখার রং বদলে দেয়।
+- **Binary conversion কীভাবে হয়?** Integer.toBinaryString() decimal
+  সংখ্যাকে binary লেখায় বদলে দেয়।
 - **ActionListener কী?** বাটনে click হলে কোন কোড চলবে সেটা বলে দেয়।
   এখানে প্রতিটা বাটন নিজের নামসহ handleButton() call করে।
 - **বাটন array আর loop দিয়ে কেন?** ৩০টা বাটনের জন্য একই কোড ৩০ বার
